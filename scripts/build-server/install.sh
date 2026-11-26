@@ -223,10 +223,11 @@ while read -r line; do
   branch=$(setting "$line" branch); branch=${branch:-master}; dir=$CLOUD/${repo:-$graph}
   if [[ ! -d $dir/.git && -n $url && $MODE == install ]]; then
     doing "clone $key from $url"
-    git_auth timeout 1800 git clone --quiet --no-checkout "$url" "$dir" < /dev/null 2>&1 | sed -E 's#(https?://)[^/@]+@#\1***@#g' | tail -2 || true
+    t=1800; [[ -r $PAT_FILE ]] || t=${ONELENS_FETCH_TIMEOUT_NO_PAT:-90}   # without credentials some hosts hang
+    git_auth timeout "$t" git clone --quiet --no-checkout "$url" "$dir" < /dev/null 2>&1 | sed -E 's#(https?://)[^/@]+@#\1***@#g' | tail -2 || true
   fi
   if [[ ! -d $dir/.git ]]; then miss "$key: no clone at $dir${url:+ (url=$url)}"; continue; fi
-  if git_auth timeout 120 git -C "$dir" ls-remote --exit-code origin "refs/heads/$branch" < /dev/null >/dev/null 2>&1; then
+  if git_auth timeout 60 git -C "$dir" ls-remote --exit-code origin "refs/heads/$branch" < /dev/null >/dev/null 2>&1; then
     pass "$key: $dir, can fetch $branch"
   else
     miss "$key: $dir cannot fetch $branch (put a read-only token in $PAT_FILE, or an SSH key the git host accepts)"
