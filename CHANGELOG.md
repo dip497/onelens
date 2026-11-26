@@ -7,6 +7,17 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added — build server kit (2026-11)
+
+- `scripts/build-server/`: nightly graph rebuilds on a headless Linux server.
+  `install.sh` reports what is missing (default) or installs it (`--install`),
+  only for the extractors the components use; never recreates an existing
+  `~/.onelens/venv` (its falkordblite version decides the graph file format).
+  `rebuild-graph.sh` / `rebuild-when-idle.sh` read the components from
+  `components.conf` instead of a hard-coded table; the Vue `.idea` step is now
+  the `intellij-web` part kind. `push-to-team.py` runs only when
+  `ONELENS_TEAM_HOST` is set. Without a git token the fetch gives up after 90 s.
+
 ### Added — Go, Python, C# and Dart extractors on compiler tooling (2026-11)
 
 - **Go** (`tools/extractors/go/`): rewritten on `go/packages` + `go/types`, so every
