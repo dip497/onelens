@@ -93,6 +93,7 @@ Open (logged, not fixed):
 | EP-17 | Idle-shutdown timer in MCP server (precondition for safe CLI auto-spawn). Track last-tool-call timestamp, exit cleanly after N min idle. Releases lock + port file. | ⬜ | `mcp_server.py` lifespan + signal handler |
 | EP-18 | **Annotation attribute values as flat edge properties.** Plugin `AnnotationCollector` emits `attrValues` map of primitive resolved values; loader promotes each to `attr_<key>` on the `ANNOTATED_WITH` edge via Cypher `SET r += $map`. Queries can now match exact attribute values without JSON substring traps (`WHERE r.attr_value = '/users'`). Arrays + nested annotations stay JSON-only in `attributes`. Same shape on full + delta loader paths. | ✅ | `AnnotationCollector.kt`, `ExportModels.kt::AnnotationUsage`, `loader.py::_batch_annotation_edges`, `delta_loader.py` annotation block |
 | EP-19 | **Replace a live graph without restarting the MCP server** — `onelens_replace_graph` swaps in `<graph>.rdb.incoming`, stopping the open copy without saving | ✅ | `python/src/onelens/mcp_server.py::onelens_replace_graph`, `graph/backends/falkordb_lite.py`, `python/tests/test_replace_graph.py` |
+| EP-20 | **Headless export attaches a JDK to modules the Maven import left without one**, and refuses to export when `java.lang.Object` does not resolve | ✅ | `plugin/src/main/kotlin/com/onelens/plugin/headless/jdk/HeadlessJdk.kt`, `headless/OneLensExportStarter.kt` |
 
 ## Phase W — MCP-only runtime + EDT fix (2026-04-30)
 

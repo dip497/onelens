@@ -49,6 +49,15 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   (`importer/graph_writer.py`, `python/tests/test_type_to_class.py`, `test_method_flags.py`).
 - Why not IntelliJ PSI for these languages: ADR-039.
 
+### Fixed — headless export lost the JDK on Maven projects (2026-11)
+
+- **A headless export now attaches a JDK to every Java module that has none.** The
+  Maven import left all 27 server modules with no JDK, so `java.lang.String` and every
+  JDK type stopped resolving and ~24% of CALLS edges silently vanished (6.46 calls per
+  method instead of ~8.4). After the import the export attaches `ONELENS_JDK` (or
+  `JAVA_HOME`) to those modules, and writes no export at all if `java.lang.Object`
+  still does not resolve. `plugin/.../headless/jdk/HeadlessJdk.kt`. See LESSONS-LEARNED #26.
+
 ### Added — `onelens_replace_graph` MCP tool (2026-11)
 
 - **Rebuilt graphs can replace a live one on a running MCP server.** Upload the new
