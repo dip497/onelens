@@ -7,6 +7,17 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added — build server kit (2026-11)
+
+- `scripts/build-server/`: nightly graph rebuilds on a headless Linux server.
+  `install.sh` reports what is missing (default) or installs it (`--install`),
+  only for the extractors the components use; never recreates an existing
+  `~/.onelens/venv` (its falkordblite version decides the graph file format).
+  `rebuild-graph.sh` / `rebuild-when-idle.sh` read the components from
+  `components.conf` instead of a hard-coded table; the Vue `.idea` step is now
+  the `intellij-web` part kind. `push-to-team.py` runs only when
+  `ONELENS_TEAM_HOST` is set. Without a git token the fetch gives up after 90 s.
+
 ### Added — Go, Python, C# and Dart extractors on compiler tooling (2026-11)
 
 - **Go** (`tools/extractors/go/`): rewritten on `go/packages` + `go/types`, so every
@@ -37,6 +48,15 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   sets isDeprecated and `async` sets isAsync
   (`importer/graph_writer.py`, `python/tests/test_type_to_class.py`, `test_method_flags.py`).
 - Why not IntelliJ PSI for these languages: ADR-039.
+
+### Fixed — headless export lost the JDK on Maven projects (2026-11)
+
+- **A headless export now attaches a JDK to every Java module that has none.** The
+  Maven import left all 27 server modules with no JDK, so `java.lang.String` and every
+  JDK type stopped resolving and ~24% of CALLS edges silently vanished (6.46 calls per
+  method instead of ~8.4). After the import the export attaches `ONELENS_JDK` (or
+  `JAVA_HOME`) to those modules, and writes no export at all if `java.lang.Object`
+  still does not resolve. `plugin/.../headless/jdk/HeadlessJdk.kt`. See LESSONS-LEARNED #26.
 
 ### Added — `onelens_replace_graph` MCP tool (2026-11)
 

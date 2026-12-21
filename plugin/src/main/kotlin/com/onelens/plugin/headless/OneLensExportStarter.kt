@@ -163,6 +163,16 @@ class OneLensExportStarter : ApplicationStarter {
         DumbService.getInstance(project).waitForSmartMode()
         log.info("onelens-export: index ready")
 
+        if (com.onelens.plugin.headless.jdk.HeadlessJdk.isAvailable() &&
+            !com.onelens.plugin.headless.jdk.HeadlessJdk.ensureJdk(
+                project, System.getenv("ONELENS_JDK") ?: System.getenv("JAVA_HOME"))
+        ) {
+            System.err.println("onelens-export: the JDK does not resolve in this project; no export written")
+            ProjectManager.getInstance().closeAndDispose(project)
+            ApplicationManager.getApplication().exit()
+            return
+        }
+
         val config = ExportConfig(
             outputPath = opts.outputDir,
             // JSON-only path: do not shell out to onelens CLI or probe
